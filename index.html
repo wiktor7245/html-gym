@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pl">
 
 <head>
@@ -204,51 +204,22 @@
       margin: 6px 0;
     }
 
-    .btn-grad {
-      background-image: linear-gradient(to right, #2b5876 0%, #4e4376 51%, #2b5876 100%);
-    }
-
-    .btn-grad {
-      margin: 10px;
-      padding: 15px 45px;
-      text-align: center;
-      text-transform: uppercase;
-      transition: 0.5s;
-      background-size: 200% auto;
-      color: white;
-      box-shadow: 0 0 20px #eee;
-      border-radius: 10px;
-      display: block;
-      outline: none;
-      border: none;
-    }
-
-    .btn-grad:hover {
-      background-position: right center;
-      color: #fff;
-      text-decoration: none;
-    }
-
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .labels {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      margin-top: 8px;
-    }
-    
-    .timer {
-      font-size: 2rem;
-      text-align: center;
-      margin-top: 12px;
-    }
-
+    .interval {display:grid;grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);gap:24px;
+      background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;align-items:center}
+    .interval img {width:100%;height:clamp(170px,30vw,340px);object-fit:contain;background:white;border-radius:12px}
+    .interval .row {display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+    .interval label {flex:1;color:var(--muted);font-size:.9rem}
+    .interval :is(button,select) {font:inherit;color:inherit;background:var(--card-2);border:1px solid var(--border);
+      border-radius:10px;padding:12px;cursor:pointer}
+    .interval select {display:block;width:100%;margin-top:5px;color:var(--text)}
+    .interval button {flex:1;font-weight:700}
+    .interval #go {background:var(--accent);color:var(--bg);flex:2}
+    #status {margin-top:20px;font-weight:700;color:var(--accent)}
+    #status.rest {color:var(--accent-2)}
+    #timer {font:bold clamp(4rem,9vw,7rem)/1.2 system-ui;font-variant-numeric:tabular-nums}
+    #total {color:var(--muted);font-variant-numeric:tabular-nums}
+    .interval progress {display:block;width:100%;accent-color:var(--accent);margin:10px 0 20px;height:10px}
+    @media(max-width:700px){.interval {grid-template-columns:1fr;padding:14px;gap:14px}}
     @media (max-width: 640px) {
       main {
         width: min(100% - 18px, 1120px);
@@ -293,29 +264,26 @@
     </section>
 
     <section>
-      <h2>Kardio Kettlebell</h2>
-      <div class="note">
-        Przy ćwiczeniach typu kettlebell swing szybko wchodzisz na wysokie tętno, a jednocześnie pracują pośladki, tył
-        uda, core, plecy i chwyt. Czyli dostajesz cardio + trochę treningu siłowego w jednym.
-        </br>
-        Jeśli głównym celem jest spalanie kalorii/kondycja, fajny prosty układ to np. 15–20 minut:
-        <ul>
-          <li>20 s swingów</li>
-          <li>40 s odpoczynku</li>
-          <li>× 15–20 rund</li>
-        </ul>
-        Potem możesz przejść np. na 30/30. Przy sensownym ciężarze potrafi to konkretnie zmęczyć.
-        </br>
-        Jedyny haczyk: technika swinga jest ważna. To ma być ruch z biodra (hip hinge), a nie przysiad + podnoszenie
-        kettla rękami. Przy złej technice szybciej zajedziesz lędźwie niż układ krążenia.
+      <h2>Kettlebell swing · cardio</h2>
+      <div class="interval">
+        <img src="gifs/kettlebell_swing.gif" alt="Wymach odważnikiem kettlebell oburącz">
+        <div>
+          <div class="row">
+            <label>Ruch / przerwa
+              <select id="work"><option value="20">20 s / 40 s</option><option value="30">30 s / 30 s</option></select>
+            </label>
+            <label>Rundy
+              <select id="rounds"><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select>
+            </label>
+          </div>
+          <div class="row" id="status" role="status"><span id="phase"></span><span id="round"></span></div>
+          <div id="timer" role="timer"></div>
+          <div id="total"></div>
+          <progress id="progress" aria-label="Postęp treningu"></progress>
+          <div class="row"><button id="go">Start</button><button id="reset">Reset</button></div>
+        </div>
       </div>
-      <div class='timer' id='timer'>00:00:00:00</div>
-
-		<div class='controls'>
-			<button onclick='startTimer()' id='go' class="btn-grad">Go</button>
-			<button onclick='stopTimer()'  id='stop' class="btn-grad">Stop</button>
-			<button onclick='clearTimer()' id='clear' class="btn-grad">Clear</button>
-		</div>
+      <p class="note">Nadaj kettlowi rozpęd wyprostem bioder. Pozwól rękom prowadzić ciężar. Każda runda kończy się przerwą.</p>
     </section>
 
     <section>

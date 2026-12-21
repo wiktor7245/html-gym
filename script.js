@@ -1,101 +1,69 @@
-// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date
+const byId = id => document.getElementById(id);
+const work = byId('work');
+const rounds = byId('rounds');
+const go = byId('go');
+let elapsed = 0;
+let origin;
+let interval = null;
+let state = 'ready';
 
-// global object
-T = {} ;
-T.timerDiv = document.getElementById('timer');
-document.getElementById('stop').style.display="none";
-
-
-function displayTimer() {
-  // initilized all local variables:
-  var hours='00', minutes='00',
-  miliseconds=0, seconds='00',
-  time = '',
-  timeNow = new Date().getTime(); // timestamp (miliseconds)
-
-  T.difference = timeNow - T.timerStarted;
-
-  // milliseconds
-  if(T.difference > 10) {
-    miliseconds = Math.floor((T.difference % 1000) / 10);
-    if(miliseconds < 10) {
-      miliseconds = '0'+String(miliseconds);
-    }
-  }
-  // seconds
-  if(T.difference > 1000) {
-    seconds = Math.floor(T.difference / 1000);
-    if (seconds > 60) {
-      seconds = seconds % 60;
-    }
-    if(seconds < 10) {
-      seconds = '0'+String(seconds);
-    }
-  }
-
-  // minutes
-  if(T.difference > 60000) {
-    minutes = Math.floor(T.difference/60000);
-    if (minutes > 60) {
-      minutes = minutes % 60;
-    }
-    if(minutes < 10) {
-      minutes = '0'+String(minutes);
-    }
-  }
-
-  // hours
-  if(T.difference > 3600000) {
-    hours = Math.floor(T.difference/3600000);
-    // if (hours > 24) {
-    // 	hours = hours % 24;
-    // }
-    if(hours < 10) {
-      hours = '0'+String(hours);
-    }
-  }
-
-  time  =  hours   + ':'
-  time += minutes + ':'
-  time += seconds + ':'
-  time += miliseconds;
-
-  T.timerDiv.innerHTML = time;
+function clock(seconds) {
+  return [Math.floor(seconds / 60), seconds % 60]
+    .map(n => String(n).padStart(2, '0')).join(':');
 }
 
-function startTimer() {
-  // save start time
-  T.timerStarted = new Date().getTime()
-  console.log('T.timerStarted: '+T.timerStarted)
+function render() {
+  const duration = Number(rounds.value) * 60;
+  const seconds = Math.floor(elapsed / 1000);
+  const position = seconds % 60;
+  const done = seconds >= duration;
+  const resting = !done && position >= Number(work.value);
+  const phase = resting ? 'Odpoczynek' : 'Swing';
+  const label = {ready: 'Gotowy', running: phase, paused: 'Pauza · ' + phase, done: 'Koniec treningu'};
+  const action = {ready: 'Start', running: 'Pauza', paused: 'Wznów', done: 'Powtórz'};
+  byId('status').classList.toggle('rest', resting);
+  byId('phase').textContent = label[state];
+  byId('round').textContent = 'Runda ' + Math.min(rounds.value, Math.floor(seconds / 60) + 1) + ' / ' + rounds.value;
+  byId('timer').textContent = clock(done ? 0 : (resting ? 60 : Number(work.value)) - position);
+  byId('total').textContent = 'Do końca treningu ' + clock(duration - seconds);
+  byId('progress').max = duration;
+  byId('progress').value = seconds;
+  go.textContent = action[state];
+  work.disabled = rounds.disabled = state === 'running' || state === 'paused';
+}
 
-  if (T.difference > 0) {
-    T.timerStarted = T.timerStarted - T.difference
+function tick() {
+  const end = rounds.value * 60000;
+  const next = Math.min(end, performance.now() - origin);
+  const changed = Math.floor(next / 1000) !== Math.floor(elapsed / 1000);
+  elapsed = next;
+  if (elapsed === end) {
+    clearInterval(interval);
+    state = 'done';
   }
-  // update timer periodically
-  T.timerInterval = setInterval(function() {
-    displayTimer()
-  }, 10);
-
-  // show / hide the relevant buttons:
-  document.getElementById('go').style.display="none";
-  document.getElementById('stop').style.display="inline";
-  document.getElementById('clear').style.display="none";
+  if (changed) render();
 }
 
-function stopTimer() {
-  clearInterval(T.timerInterval); // stop updating the timer
+go.onclick = () => {
+  if (state === 'running') {
+    clearInterval(interval);
+    tick();
+    if (state !== 'done') state = 'paused';
+  } else {
+    if (state === 'done') elapsed = 0;
+    origin = performance.now() - elapsed;
+    state = 'running';
+    interval = setInterval(tick, 100);
+  }
+  render();
+};
 
-  document.getElementById('stop').style.display="none";
-  document.getElementById('go').style.display="inline";
-  document.getElementById('clear').style.display="inline";
+function reset() {
+  clearInterval(interval);
+  elapsed = 0;
+  state = 'ready';
+  render();
 }
 
-function clearTimer() {
-  clearInterval(T.timerInterval);
-  T.timerDiv.innerHTML = "00:00:00:00"; // reset timer to all zeros
-  T.difference = 0;
-
-  document.getElementById('stop').style.display="none";
-  document.getElementById('go').style.display="inline";
-  document.getElementById('clear').style.display="none";
-}
+work.onchange = rounds.onchange = byId('reset').onclick = reset;
+render();
